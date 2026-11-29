@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 from EmotionDetection.emotion_detection import emotion_detector
+from server import app
 
 class TestEmotionDetector(unittest.TestCase):
 
@@ -18,6 +19,15 @@ class TestEmotionDetector(unittest.TestCase):
             'sadness': None,
             'dominant_emotion': None
         })
+
+    @patch('server.emotion_detector')
+    def test_route_returns_invalid_text_message_when_emotion_is_none(self, mock_detector):
+        mock_detector.return_value = {'dominant_emotion': None}
+
+        with app.test_client() as client:
+            response = client.post('/emotionDetector', data={'textToAnalyze': ''})
+
+        self.assertEqual(response.get_data(as_text=True), 'Invalid text! Please try again!')
     
     def test_joy(self):
         result = emotion_detector("I am glad this happened")
