@@ -1,7 +1,23 @@
 import unittest
+from unittest.mock import Mock, patch
 from EmotionDetection.emotion_detection import emotion_detector
 
 class TestEmotionDetector(unittest.TestCase):
+
+    @patch('EmotionDetection.emotion_detection.requests.post')
+    def test_blank_input_returns_none_values_for_bad_request(self, mock_post):
+        mock_post.return_value = Mock(status_code=400)
+
+        result = emotion_detector("")
+
+        self.assertEqual(result, {
+            'anger': None,
+            'disgust': None,
+            'fear': None,
+            'joy': None,
+            'sadness': None,
+            'dominant_emotion': None
+        })
     
     def test_joy(self):
         result = emotion_detector("I am glad this happened")
